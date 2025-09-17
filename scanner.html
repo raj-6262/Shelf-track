@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcode Scanner | ShelfTrack</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background: url('9185593.png') no-repeat center center/cover; 
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: -1;
+        }
+        .container { 
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 10px; 
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); 
+            text-align: center; 
+            width: 90%; 
+            max-width: 400px; 
+        }
+        h1 { margin-bottom: 10px; color: #333; }
+        button { 
+            background: #007bff; 
+            color: #fff; 
+            border: none; 
+            padding: 10px 15px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            margin: 10px 0; 
+            width: 100%; 
+        }
+        button:hover { background: #0056b3; }
+        #reader { width: 100%; display: none; margin-top: 10px; }
+        #stopScan { display: none; background: #dc3545; }
+        input[type="file"] { display: none; }
+        label { 
+            display: block; 
+            background: #28a745; 
+            color: #fff; 
+            padding: 10px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin-top: 10px; 
+            font-size: 16px; 
+        }
+        label:hover { background: #218838; }
+        p { margin-top: 10px; font-size: 14px; color: #555; }
+        .hidden { display: none; }
+        input[type="text"], input[type="date"] { 
+            width: 100%; 
+            padding: 8px; 
+            margin-top: 5px; 
+            border: 1px solid #ccc; 
+            border-radius: 5px; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Scan a Barcode</h1>
+        <button id="startScan">Scan Barcode</button>
+        <button id="stopScan">Stop Scanning</button>
+        <div id="reader"></div>
+        <p><b>Scanned Code:</b> <span id="result">None</span></p>
+        <label for="upload">Upload Barcode Image</label>
+        <input type="file" id="upload" accept="image/*">
+        <p><b>Uploaded Code:</b> <span id="uploadResult">None</span></p>
+        <div id="productDetails"></div>
+        <button id="saveProduct" class="hidden">Save Product</button>
+        <a id="manualEntry" href="manual-entry.html" class="hidden">
+            <button>Add Product Manually</button>
+        </a>
+    </div>
+    
+    <script>
+        const scanner = new Html5Qrcode("reader");
+        let isScanning = false;
+        let scannedBarcode = "";
+        
+        document.getElementById("startScan").addEventListener("click", function() {
+            if (isScanning) return;
+            
+            isScanning = true;
+            document.getElementById("reader").style.display = "block";
+            document.getElementById("stopScan").style.display = "block";
+            document.getElementById("startScan").style.display = "none";
+
+            scanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: 250 },
+                function(decodedText) {
+                    document.getElementById("result").innerText = decodedText;
+                    scannedBarcode = decodedText;
+                    fetchProductDetails(decodedText);
+                    stopScanning();
+                },
+                function(errorMessage) {
+                    console.warn(errorMessage);
+                }
+            ).catch(err => {
+                alert("Error starting camera: " + err);
+                stopScanning();
+            });
+        });
+
+        document.getElementById("stopScan").addEventListener("click", stopScanning);
+
+        function stopScanning() {
+            if (isScanning) {
+                scanner.stop();
+                isScanning = false;
+                document.getElementById("reader").style.display = "none";
+                document.getElementById("stopScan").style.display = "none";
+                document.getElementById("startScan").style.display = "block";
+            }
+        }
+
+        document.getElementById("upload").addEventListener("change", function(event) {
+            if (event.target.files.length === 0) return;
+            const file = event.target.files[0];
+
+            scanner.scanFile(file, true)
+                .then(decodedText => {
+                    document.getElementById("uploadResult").innerText = decodedText;
+                    scannedBarcode = decodedText;
+                    fetchProductDetails(decodedText);
+                })
+                .catch(() => {
+                    alert("No barcode found in image.");
+                });
+        });
+
+        function fetchProductDetails(barcode) {
+            fetch(`http://localhost:5000/barcode/lookup/${barcode}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById("productDetails").innerHTML = `
+                            <p><b>Name:</b> ${data.product.name || "Unknown"}</p>
+                            <p><b>Brand:</b> ${data.product.brand || "Unknown"}</p>
+                            <p><b>Expiry Date:</b> <input type="date" id="expiryDate"></p>
+                        `;
+                        document.getElementById("saveProduct").classList.remove("hidden");
+                    } else {
+                        document.getElementById("productDetails").innerHTML = `<p>Product not found</p>`;
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching product details:", error);
+                });
+        }
+
+        document.getElementById("saveProduct").addEventListener("click", function() {
+            const expiryDate = document.getElementById("expiryDate").value;
+            fetch("http://localhost:5000/product/save", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ barcode: scannedBarcode, expiryDate })
+            })
+            .then(response => response.json())
+            .then(data => alert(data.message))
+            .catch(error => console.error("Error saving product:", error));
+        });
+    </script>
+</body>
+</html>

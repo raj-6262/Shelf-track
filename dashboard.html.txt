@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShelfTrack Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f7f6;
+            text-align: center;
+            padding: 20px;
+        }
+        .dashboard-container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .user-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .user-info img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+        .user-info h2 {
+            font-size: 20px;
+            margin: 5px 0;
+        }
+        .button {
+            display: block;
+            background: #4285f4;
+            color: white;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .button:hover {
+            background: #357ae8;
+        }
+        .logout-btn {
+            background: #d9534f;
+        }
+        .logout-btn:hover {
+            background: #c9302c;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <div class="user-info">
+            <img id="userPhoto" src="" alt="User Photo">
+            <h2 id="userName">User Name</h2>
+            <p id="userEmail">user@example.com</p>
+        </div>
+        
+        <button class="button" onclick="scanBarcode()">📷 Scan Barcode</button>
+        <button class="button" onclick="checkHistory()">📜 Product History</button>
+        <button class="button" onclick="checkAlerts()">⚠️ Expiration Alerts</button>
+        <button class="button" onclick="sendFeedback()">📝 Feedback</button>
+        <button class="button logout-btn" onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const userName = sessionStorage.getItem("userName");
+            const userEmail = sessionStorage.getItem("userEmail");
+            const userPhoto = sessionStorage.getItem("userPhoto");
+
+            if (userName) {
+                document.getElementById("userName").innerText = userName;
+                document.getElementById("userEmail").innerText = userEmail;
+                document.getElementById("userPhoto").src = userPhoto || "default-avatar.png";
+            } else {
+                window.location.href = "index.html"; // Redirect if not logged in
+            }
+        });
+
+        function scanBarcode() {
+            alert("Barcode scanner feature coming soon!");
+        }
+
+        function checkHistory() {
+            alert("Product history feature coming soon!");
+        }
+
+        function checkAlerts() {
+            alert("Expiration alerts feature coming soon!");
+        }
+
+        function sendFeedback() {
+            alert("Feedback feature coming soon!");
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = "index.html";
+        }
+    </script>
+
+</body>
+</html>

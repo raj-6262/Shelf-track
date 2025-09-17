@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Data Entry - ShelfTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<<<<<<< HEAD
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore.js";
+        import firebaseConfig from "./firebaseConfig.js"; 
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("manualEntryForm").addEventListener("submit", async function(event) {
+                event.preventDefault();
+                const productName = document.getElementById("productName").value;
+                const brand = document.getElementById("brand").value;
+                const category = document.getElementById("category").value;
+                const expiryDate = document.getElementById("expiryDate").value;
+
+                try {
+                   
+                    await addDoc(collection(db, "manualEntries"), {  
+                        productName, 
+                        brand, 
+                        category, 
+                        expiryDate,
+                        timestamp: new Date()
+                    });
+
+                    alert("✅ Product added successfully!");
+                    
+                    
+                    document.getElementById("manualEntryForm").reset();  
+                } catch (error) {
+                    console.error("❌ Error adding product: ", error);
+                    alert("❌ Error adding product");
+                }
+            });
+        });
+    </script>
+=======
+    
+>>>>>>> 8a7187a (Updated files)
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .entry-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+        .entry-container h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .submit-btn {
+            background-color: #4285f4;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .submit-btn:hover {
+            background-color: #357ae8;
+        }
+    </style>
+</head>
+<body>
+    <div class="entry-container">
+        <h2>Manual Data Entry</h2>
+        <form id="manualEntryForm">
+            <input type="text" id="productName" placeholder="Product Name" required><br>
+            <input type="text" id="brand" placeholder="Brand" required><br>
+            <input type="text" id="category" placeholder="Category" required><br>
+            <input type="date" id="expiryDate" required><br>
+            <button type="submit" class="submit-btn">Add Product</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("manualEntryForm").addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const productName = document.getElementById("productName").value;
+                const brand = document.getElementById("brand").value;
+                const category = document.getElementById("category").value;
+                const expiryDate = document.getElementById("expiryDate").value;
+
+                try {
+                    const response = await fetch("http://localhost:5000/manual-entry", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            name: productName,
+                            brand: brand,
+                            category: category,
+                            expiryDate: expiryDate
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        alert("✅ Product added successfully!");
+                        document.getElementById("manualEntryForm").reset();
+                    } else {
+                        alert("❌ Error adding product: " + result.message);
+                    }
+                } catch (error) {
+                    console.error("❌ Error:", error);
+                    alert("❌ Failed to connect to server.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
